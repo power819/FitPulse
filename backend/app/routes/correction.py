@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -114,11 +114,67 @@ def _demo_analysis(description: str, exercise_name: str) -> dict[str, Any]:
     }
 
 
-def _analyze(photo_url: str, description: str, exercise_name: str) -> dict[str, Any]:
-    tool_result = _try_agent_tool(photo_url, exercise_name)
-    if tool_result and tool_result.get("overall_assessment"):
-        return tool_result
-    return _demo_analysis(description, exercise_name)
+async def _analyze(
+    photo_url: str, description: str, exercise_name: str, base_url: str
+) -> dict[str, Any]:
+    """优先用视觉模型（百炼 qwen-vl）分析；不可用时回退规则。"""
+    try:
+        from app.tools.vision import get_vision_client
+
+        vision = get_vision_client()
+        absolute_url = photo_url
+        if photo_url.startswith("/"):
+            absolute_url = base_url.rstrip("/") + photo_url
+
+        payload = await vision.analyze(
+            absolute_url,
+            description=description or None,
+            exercise_hint=exercise_name or None,
+        )
+        if not isinstance(payload, dict) or payload.get("mock"):
+            return _demo_analysis(description, exercise_name)
+
+        detected = str(
+            payload.get("detected_exercise")
+            or exercise_name
+            or _infer_exercise(description)
+            or "该动作"
+        )
+        issues: list[dict[str, Any]] = []
+        for obs in payload.get("observations") or []:
+            if not isinstance(obs, dict):
+                continue
+            body_part = str(obs.get("body_part", "")).strip() or "全身"
+            finding = str(obs.get("finding", "")).strip()
+            if not finding:
+                continue
+            issues.append(
+                {
+                    "body_part": body_part,
+                    "severity": "moderate",
+                    "problem": finding,
+                    "correction": f"对照标准动作调整{body_part}位置，降低幅度与速度，保持核心收紧。",
+                }
+            )
+
+        if issues:
+            overall = f"识别为「{detected}」，检查到 {len(issues)} 处需要关注的姿势问题。"
+        else:
+            overall = f"识别为「{detected}」，照片中未观察到明显姿势偏差。"
+
+        safety_note = ""
+        if any(k in f"{description}" for k in PAIN_KEYWORDS):
+            safety_note = "你描述中出现了疼痛/不适信号：请立即停止训练并咨询医生，不要带痛训练。"
+
+        return {
+            "overall_assessment": overall,
+            "safety_note": safety_note,
+            "issues": issues,
+            "detected_exercise": detected,
+            "vision": True,
+        }
+    except Exception:
+        return _demo_analysis(description, exercise_name)
 
 
 @router.post("/uploads")
@@ -137,6 +193,7 @@ async def upload_image(file: UploadFile = File(...)) -> dict[str, Any]:
 
 @router.post("/correction")
 async def analyze_posture(
+    request: Request,
     file: UploadFile | None = File(default=None),
     image: UploadFile | None = File(default=None),
     photo_url: str = Form(default=""),
@@ -164,12 +221,13 @@ async def analyze_posture(
     user_id = user.id
     desc = description.strip()
     ex = exercise_name.strip()
+    base_url = str(request.base_url)
 
     async def event_stream():
         yield _sse({"type": "thinking", "content": "正在识别动作与拍摄角度…"})
         yield _sse({"type": "tool_call", "tool": "analyze_posture", "label": "比对图片与知识库姿态要点", "status": "running"})
 
-        analysis = _analyze(photo_url, desc, ex)
+        analysis = await _analyze(photo_url, desc, ex, base_url)
 
         yield _sse({"type": "tool_call", "tool": "analyze_posture", "label": "比对知识库姿态要点", "status": "done"})
 
