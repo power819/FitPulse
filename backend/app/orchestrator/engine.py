@@ -532,19 +532,12 @@ def _persist_plan(user_id: str, data: dict[str, Any]) -> None:
                 for sort_order, exercise in enumerate(day.get("exercises") or []):
                     if not isinstance(exercise, dict):
                         continue
-                    reps = exercise.get("reps")
-                    if reps is None:
-                        reps_str = "10 次"
-                    elif exercise.get("reps_unit") == "seconds":
-                        reps_str = f"{reps} 秒"
-                    else:
-                        reps_str = f"{reps} 次"
                     db.add(
                         PlanExercise(
                             day_id=day_row.id,
                             exercise_id=str(exercise.get("exercise_id") or ""),
                             sets=int(exercise.get("sets") or 3),
-                            reps=reps_str,
+                            reps=int(exercise.get("reps") or 10),
                             rest_seconds=int(exercise.get("rest_seconds") or 60),
                             sort_order=sort_order,
                         )
