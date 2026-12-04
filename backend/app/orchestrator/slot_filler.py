@@ -234,9 +234,11 @@ def _match_map(text: str, mapping: tuple[tuple[str, str], ...]) -> str | None:
 
 
 def _extract_weekly_days(text: str) -> int | None:
-    match = re.search(r"每周\s*([1-7一二两三四五六七])\s*天", text)
-    if not match:
-        match = re.search(r"一周\s*([1-7一二两三四五六七])\s*[天次]", text)
+    # 兼容多种说法：每周3天 / 一周3次 / 一周练3天 / 每周练三次 / 3天 / 三天 / 3次
+    match = re.search(
+        r"(?:每周|一周|每星期|一星期)?\s*[练去健身锻炼]?\s*([1-7一二两三四五六七])\s*[天次日]",
+        text,
+    )
     if not match:
         return None
     value = match.group(1)

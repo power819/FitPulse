@@ -62,3 +62,11 @@ def test_missing_required_slots():
         "goal",
         "weekly_days",
     }
+
+
+def test_weekly_days_accepts_bare_answer():
+    # 用户被追问「每周能练几天」后，可能只回「3天」「三天」「一周练三次」等
+    for text in ("3天", "三天", "一周练三次", "每周去四次", "一周3天"):
+        slots = fill_slots(INTENT_PLAN, text, [], None)
+        assert "weekly_days" in slots, text
+        assert slots["weekly_days"] in (3, 4), text

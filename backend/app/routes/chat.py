@@ -18,7 +18,8 @@ from sqlalchemy.orm import Session
 from app.models.database import SessionLocal, get_db
 from app.models.models import AgentSession, Message, ToolCall, User
 from app.models.schemas import ChatRequest
-from app.routes.utils import current_user
+from app.orchestrator.engine import profile_from_dict
+from app.routes.utils import current_user, user_to_dict
 from app.services.agent import agent
 
 router = APIRouter()
@@ -84,6 +85,8 @@ async def chat(
     db.add(Message(session_id=session_id, role="user", content=payload.message, meta={}))
     db.commit()
 
+    profile = profile_from_dict(user_to_dict(user))
+
     async def event_stream():
         collected_text: list[str] = []
         tool_events: list[dict[str, Any]] = []
@@ -91,7 +94,9 @@ async def chat(
 
         yield _sse({"type": "session", "session_id": session_id})
         try:
-            async for event in agent.process_message(payload.message, session_id):
+            async for event in agent.process_message(
+                payload.message, session_id, user_id=user.id, profile=profile
+            ):
                 if not isinstance(event, dict):
                     event = {"type": "token", "content": str(event)}
                 event_type = event.get("type")
