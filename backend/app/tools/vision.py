@@ -261,11 +261,8 @@ class MockVisionClient:
 def get_vision_client() -> AnthropicVisionClient | OpenAICompatibleVisionClient | MockVisionClient:
     provider = (settings.LLM_PROVIDER or "anthropic").lower()
     if provider in ("openai", "openai_compatible", "dashscope", "deepseek"):
-        api_key = (
-            settings.VISION_API_KEY
-            or settings.LLM_API_KEY
-            or settings.ANTHROPIC_API_KEY
-        )
+        # 视觉需独立 key：DeepSeek 官方没有视觉模型，不能回退用聊天 key 去调视觉模型
+        api_key = settings.VISION_API_KEY
         if api_key:
             return OpenAICompatibleVisionClient(
                 api_key=api_key,
