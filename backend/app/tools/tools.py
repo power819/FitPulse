@@ -1,104 +1,85 @@
 """
-LangChain Tool Definitions — Agent tool set
-Issue #9 (林祺皓)
+LangChain adapter for the FitPulse tool registry.
+Issue #16 (林祺皓) — 工具调用 / 流程编排
 
-Three core tools:
-1. query_exercise — RAG-powered exercise lookup
-2. generate_plan — Rule engine + LLM plan generation
-3. correct_posture — Claude Vision posture analysis
+The canonical contract lives in ``app/tools/schemas.py`` / ``registry.py``.
+This module only exposes the same handlers as LangChain ``StructuredTool``
+instances so an agent built with LangChain can reuse them; the orchestration
+engine calls the registry directly.
 """
-from langchain.tools import tool
-from pydantic import BaseModel, Field
-from typing import List, Optional
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from app.orchestrator.context import ToolContext
+from app.tools.dispatcher import ToolDispatcher
+from app.tools.errors import ToolCallRequest
+from app.tools.registry import ToolRegistry, build_default_registry
 
 
-# ============================================================
-# Tool 1: query_exercise
-# ============================================================
-class QueryExerciseInput(BaseModel):
-    query: str = Field(description="User's natural language query about an exercise")
-    difficulty: Optional[str] = Field(default=None, description="Filter: beginner / intermediate / advanced")
-    equipment: Optional[List[str]] = Field(default=None, description="Filter: available equipment list")
+def create_langchain_tools(
+    registry: ToolRegistry | None = None,
+    *,
+    user_id: str = "anonymous",
+    session_id: str = "langchain",
+):
+    """Build ``StructuredTool`` objects from the shared registry.
 
-
-@tool("query_exercise", args_schema=QueryExerciseInput)
-def query_exercise(query: str, difficulty: Optional[str] = None, equipment: Optional[List[str]] = None) -> str:
+    Imported lazily so the backend can run without LangChain installed
+    (the Anthropic engine is the primary path).
     """
-    Search the exercise knowledge base via RAG.
-    Returns structured exercise card with form cues, breathing, common errors, and source citation.
+    from langchain_core.tools import StructuredTool
 
-    TODO: #6 马锦城 — integrate Chroma RAG pipeline
-    """
-    # Placeholder — will call RAG service
-    return f"Exercise query received: {query}"
+    registry = registry or build_default_registry()
+    dispatcher = ToolDispatcher(registry)
+    tools = []
 
+    for entry in registry.entries():
+        def make_handler(current_entry):
+            async def _handler(**kwargs) -> str:
+                ctx = ToolContext(
+                    user_id=user_id,
+                    session_id=session_id,
+                    trace_id="tr_langchain",
+                )
+                envelope = await dispatcher.execute(
+                    ToolCallRequest(
+                        call_id=f"lc_{current_entry.name}",
+                        name=current_entry.name,
+                        args=kwargs,
+                        source="llm",
+                    ),
+                    ctx,
+                )
+                return json.dumps(envelope.for_llm(), ensure_ascii=False)
 
-# ============================================================
-# Tool 2: generate_plan
-# ============================================================
-class GeneratePlanInput(BaseModel):
-    goal: str = Field(description="Fitness goal: lose_weight / build_muscle / stay_fit")
-    level: str = Field(description="Fitness level: beginner / intermediate / advanced")
-    weekly_days: int = Field(description="Training days per week, 1-7")
-    equipment: List[str] = Field(description="Available equipment list")
+            return _handler
 
-
-@tool("generate_plan", args_schema=GeneratePlanInput)
-def generate_plan(goal: str, level: str, weekly_days: int, equipment: List[str]) -> str:
-    """
-    Generate a structured weekly training plan.
-    Uses rule engine for split programming, RAG for exercise selection, LLM for polish.
-
-    TODO: #9 林祺皓 — implement rule engine + LLM integration
-    """
-    # Placeholder
-    return f"Plan generation — {goal}, {level}, {weekly_days}d/week, equipment: {equipment}"
-
-
-# ============================================================
-# Tool 3: correct_posture
-# ============================================================
-class CorrectPostureInput(BaseModel):
-    photo_url: str = Field(description="URL of the uploaded exercise photo")
-    exercise_name: Optional[str] = Field(default=None, description="Name of the exercise being performed")
-
-
-@tool("correct_posture", args_schema=CorrectPostureInput)
-def correct_posture(photo_url: str, exercise_name: Optional[str] = None) -> str:
-    """
-    Analyze exercise posture from a photo using Claude Vision.
-    Compares against RAG knowledge base and returns structured correction report.
-
-    TODO: #9 林祺皓 — implement Claude Vision + RAG comparison
-    """
-    # Placeholder
-    return f"Posture correction — photo: {photo_url}, exercise: {exercise_name}"
+        tools.append(
+            StructuredTool.from_function(
+                coroutine=make_handler(entry),
+                name=entry.name,
+                description=entry.description,
+                args_schema=entry.input_model,
+            )
+        )
+    return tools
 
 
-# ============================================================
-# Tool 4: get_progress (query tool)
-# ============================================================
-class GetProgressInput(BaseModel):
-    days: int = Field(default=7, description="Number of days to look back")
-
-
-@tool("get_progress", args_schema=GetProgressInput)
-def get_progress(days: int = 7) -> str:
-    """
-    Get user's recent training progress stats.
-
-    TODO: #7 徐心铭 — implement DB query
-    """
-    return f"Progress for last {days} days"
-
-
-# --- Tool registry ---
-ALL_TOOLS = [query_exercise, generate_plan, correct_posture, get_progress]
-
-# Tool to RAG dependency mapping
-TOOL_RAG_DEPS = {
+# Knowledge modules each tool depends on (used by the RAG integration, #6).
+TOOL_RAG_DEPS: dict[str, list[str]] = {
     "query_exercise": ["standard_action"],
     "generate_plan": ["standard_action", "muscle_activation"],
     "correct_posture": ["standard_action", "error_harm"],
-    "get_progress": [],
 }
+
+
+def get_tool_context(**overrides: Any) -> ToolContext:
+    """Convenience factory for scripts and tests."""
+    return ToolContext(
+        user_id=overrides.pop("user_id", "anonymous"),
+        session_id=overrides.pop("session_id", "script"),
+        trace_id=overrides.pop("trace_id", "tr_script"),
+        **overrides,
+    )

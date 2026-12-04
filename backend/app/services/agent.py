@@ -1,63 +1,53 @@
 """
 Agent Orchestration Service
-Issue #9 (林祺皓) + #5 (罗堉楠)
+Issue #16 (林祺皓) — 工具调用 / 流程编排
 
-Orchestrates:
-- Intent routing
-- System prompt assembly (Issue #5)
-- RAG context injection
-- Tool dispatch
-- Response streaming (SSE)
-
-TODO: #5 罗堉楠 — design system prompt templates
-TODO: #9 林祺皓 — implement LangChain agent loop + SSE streaming
+Thin service wrapper around :class:`AgentEngine`.  The engine owns intent
+routing, slot filling, tool dispatch, the Claude tool loop and SSE events; the
+prompt engineer (Issue #5) owns the wording in ``orchestrator/prompts.py``.
 """
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from typing import Any
+
+from app.orchestrator.context import ChatTurnRequest, UserProfile
+from app.orchestrator.engine import AgentEngine, build_engine
 
 
 class AgentOrchestrator:
-    """
-    Core agent orchestration engine.
+    """Core agent orchestration engine."""
 
-    Coordinates:
-    - Claude LLM (via langchain-anthropic)
-    - RAG retrieval (via RAGService)
-    - Tool dispatch (via tools/)
-    """
+    def __init__(self, engine: AgentEngine | None = None) -> None:
+        self.engine = engine or build_engine()
 
-    def __init__(self):
-        self.system_prompt = self._build_system_prompt()
-
-    def _build_system_prompt(self) -> str:
-        """
-        Build the system prompt from templates.
-
-        TODO: #5 罗堉楠 — design & iterate on prompt templates
-        """
-        return (
-            "你是 FitPulse AI 虚拟健身教练，一个专业的居家健身指导助手。\n\n"
-            "## 你的能力\n"
-            "1. 查询健身动作的标准要领、目标肌群、呼吸节奏、常见错误\n"
-            "2. 根据用户水平/目标/器械生成结构化的周训练计划\n"
-            "3. 分析用户上传的动作照片，指出姿势偏差并提供纠正建议\n\n"
-            "## 安全边界\n"
-            "- 如果用户描述疼痛或不适，立即建议停止训练并咨询医生\n"
-            "- 不提供医疗诊断或治疗建议\n"
-            "- 对高危动作（如大重量深蹲、硬拉）强调安全注意事项\n\n"
-            "## 输出格式\n"
-            "- 动作查询 → 结构化卡片：动作名称 + 要领 + 呼吸 + 常见错误 + 出处\n"
-            "- 训练计划 → 表格形式：每天的训练部位 + 动作 + 组数×次数 + 休息时间\n"
-            "- 姿势纠正 → 问题列表：部位 + 严重程度 + 问题描述 + 纠正方法 + 安全提示"
+    async def process_message(
+        self,
+        message: str,
+        session_id: str,
+        has_image: bool = False,
+        *,
+        images: list[str] | None = None,
+        user_id: str = "anonymous",
+        confirm: bool = False,
+        profile: UserProfile | None = None,
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Yield SSE events for one user turn."""
+        image_list = list(images or [])
+        if has_image and not image_list:
+            # Legacy callers only send a boolean; the tool cannot run without
+            # a signed URL, so the engine will ask the user to upload one.
+            image_list = []
+        request = ChatTurnRequest(
+            message=message,
+            session_id=session_id,
+            user_id=user_id,
+            images=image_list,
+            confirm=confirm,
+            profile=profile,
         )
-
-    async def process_message(self, message: str, session_id: str, has_image: bool = False):
-        """
-        Process a user message and yield SSE events.
-
-        TODO: #9 林祺皓 — implement full agent loop
-        """
-        yield {"type": "thinking", "content": "Agent is thinking..."}
-        yield {"type": "token", "content": "This is a placeholder response."}
-        yield {"type": "done"}
+        async for event in self.engine.handle_turn(request):
+            yield event
 
 
 # Singleton

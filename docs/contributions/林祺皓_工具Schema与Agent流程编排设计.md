@@ -1231,35 +1231,56 @@ data: {"type":"done","message_id":"msg_01J","usage":{"input_tokens":3120,"output
 | P4 安全与降级 | 安全预检、紧急模板、超时/重试/降级、任务取消 | T07/T08/T09/T10/T11 通过 | P3 |
 | P5 观测与验收 | 指标、日志、告警、黄金用例回归 | 验收清单全绿 | 全组 |
 
-### 7.2 目录映射
+### 7.2 目录映射（已按仓库实际结构落地）
 
-按《系统设计说明书》附录 B 的目录结构：
-
-| 设计内容 | 建议文件 |
+| 设计内容 | 实现文件 |
 |---|---|
-| 工具 Schema（代码模型） | `backend/tools/schemas.py` |
-| 工具注册表 | `backend/orchestrator/registry.py` |
-| 工具调度器 | `backend/orchestrator/dispatcher.py` |
-| 主循环 | `backend/orchestrator/engine.py` |
-| 意图路由 | `backend/orchestrator/router.py` |
-| 上下文 / 槽位 | `backend/orchestrator/context.py` |
-| 响应后处理 | `backend/orchestrator/generator.py` |
-| 三个工具 | `backend/tools/exercise_query.py`、`plan_generator.py`、`posture_corrector.py` |
-| SSE 事件定义 | `backend/api/events.py` |
+| 工具 Schema（代码模型） | `backend/app/tools/schemas.py` |
+| 工具注册表 | `backend/app/tools/registry.py` |
+| 工具调度器 | `backend/app/tools/dispatcher.py` |
+| 主循环 | `backend/app/orchestrator/engine.py` |
+| 意图路由 | `backend/app/tools/router.py` |
+| 上下文 / 槽位 | `backend/app/orchestrator/context.py`、`slot_filler.py` |
+| 响应后处理 / 降级 | `backend/app/orchestrator/postprocessor.py` |
+| 三个工具 | `backend/app/tools/exercise_query.py`、`plan_generator.py`、`posture_corrector.py` |
+| 知识库只读目录（开发期兜底） | `backend/app/tools/catalog.py` |
+| 视觉客户端 / 安全预检 | `backend/app/tools/vision.py`、`safety.py` |
+| SSE 事件定义 | `backend/app/orchestrator/events.py` |
+| Claude 客户端 | `backend/app/orchestrator/llm.py` |
 | 契约测试 | `backend/tests/contracts/test_tool_schema_parity.py` |
+| 编排单测 | `backend/tests/test_router.py`、`test_slot_filler.py`、`test_dispatcher.py`、`test_plan_generator.py`、`test_engine.py`、`test_posture_corrector.py`、`test_exercise_query.py` |
 
-### 7.3 验收清单
+### 7.3 实现状态（2026-12-02）
 
-- [ ] `tool-schemas.json` 通过 JSON Schema 校验，且与 Pydantic 模型 CI 比对一致。
-- [ ] 三个工具均有：正常、未找到、非法参数、超时四类单测。
-- [ ] 三大场景端到端跑通，SSE 事件顺序与 5.10 一致。
-- [ ] 预取命中时，同一工具不被重复执行（去重生效）。
-- [ ] 计划落库前 V1–V8 全部执行；失败可降级。
-- [ ] 危险信号用例中，安全提示出现在文本流首位。
-- [ ] 工具调用日志写入 `tool_calls`，含 `trace_id` 与耗时。
-- [ ] 工具超时/LLM 不可用时页面不空白，用户可见降级说明。
-- [ ] 图片外部 URL 被拒绝，MinIO 白名单生效。
-- [ ] 10 条黄金用例（T01–T10）回归通过。
+| 能力 | 状态 | 说明 |
+|---|---|---|
+| 工具契约 v1.0 + Pydantic 模型 | ✅ | 契约文件与模型由 `test_tool_schema_parity.py` 逐字段比对 |
+| 注册表 / 参数校验 / 超时 / 重试 | ✅ | `extra="forbid"`，校验失败返回 `INVALID_ARGS` 且不执行 |
+| 同回合去重 + TTL 缓存 | ✅ | 预取与 LLM 重复调用复用同一结果 |
+| 结果截断（8 KB） | ✅ | 按 5.9.6 优先级截断并置 `truncated` |
+| 调用日志记录 | ✅（内存） | 写入 `ToolCallRecord`；MySQL `tool_calls` 待 #7 接入 |
+| 意图路由 + 槽位采集 | ✅ | 图片优先 / 强关键词 / 弱关键词 / 历史 / LLM 兜底 |
+| 预取 + LLM 工具循环 | ✅ | 最多 4 回合；同参数去重；SSE 事件按 5.10 输出 |
+| 三大工具 | ✅ | 动作查询接知识库兜底 + RAG 接口；计划走规则引擎 V1–V8；纠错走视觉 + 双路 RAG + 安全判定 |
+| 安全兜底 | ✅ | 文本预检、紧急模板、外部图片 URL 拒绝 |
+| 真实 LLM / 视觉调用 | ⏳ | 需配置 `ANTHROPIC_API_KEY`；缺失时降级为确定性模板回答 |
+| RAG / MySQL / MinIO 生产接入 | ⏳ | 依赖 #6 / #7 完成，接口与降级已预留 |
+| 单元与契约测试 | ✅ | `backend` 下 `pytest` 共 59 项通过 |
+
+> SSE 文本事件沿用本文档 5.10 的 `text`；`CONTRACT.md` 早期草案写的是 `token`，两者字段含义相同，建议在 CONTRACT 下一版统一为 `text`。
+
+### 7.4 验收清单
+
+- [x] `tool-schemas.json` 通过 JSON Schema 校验，且与 Pydantic 模型 CI 比对一致。
+- [x] 三个工具均有：正常、未找到、非法参数、超时四类单测。
+- [ ] 三大场景端到端跑通（真实 LLM + RAG + MySQL 待 #5/#6/#7 合并）。
+- [x] 预取命中时，同一工具不被重复执行（去重生效）。
+- [x] 计划落库前 V1–V8 全部执行；失败可降级。
+- [x] 危险信号用例中，安全提示出现在文本流首位。
+- [ ] 工具调用日志写入 MySQL `tool_calls`（当前写入内存记录，接口已预留）。
+- [x] 工具超时/LLM 不可用时页面不空白，用户可见降级说明。
+- [x] 图片外部 URL 被拒绝，MinIO 白名单生效。
+- [x] 黄金用例 T01–T14 中编排侧可离线验证的部分已覆盖为单测。
 
 ---
 
@@ -1350,6 +1371,13 @@ data: {"type":"done","message_id":"msg_01J","usage":{"input_tokens":3120,"output
 |---|---|---|
 | 本文档 | `docs/contributions/林祺皓_工具Schema与Agent流程编排设计.md` | 设计说明、流程、降级、安全、验收 |
 | 工具契约 | `docs/contributions/tool-schemas.json` | 可直接用于 Anthropic tools 参数与后端代码生成 |
-| PR 标题建议 | `[工具调用/流程编排] 工具 Schema 与 Agent 流程编排设计` | 按 CONTRIBUTING 的标题格式 |
+| 工具契约代码 | `backend/app/tools/schemas.py` | Pydantic v2 单一事实源，启动时生成 input schema |
+| 注册表与调度器 | `backend/app/tools/registry.py`、`dispatcher.py` | 校验、超时、重试、缓存、去重、截断、日志 |
+| 三个工具实现 | `backend/app/tools/exercise_query.py`、`plan_generator.py`、`posture_corrector.py` | 规则引擎 + RAG 接口 + Claude Vision |
+| Agent 编排 | `backend/app/orchestrator/` | 路由、槽位、主循环、SSE 事件、降级、提示词硬规则 |
+| 聊天接口 | `backend/app/routes/chat.py` | `POST /api/v1/chat` SSE 流式输出 |
+| 测试 | `backend/tests/` | 契约一致性 + 路由/槽位/调度/计划/引擎/纠错单测（59 项） |
+| 开发依赖 | `backend/requirements-dev.txt` | pytest / ruff / mypy |
+| PR 标题建议 | `[Issue #16] 林祺皓 — 工具调用/流程编排` | 按 CONTRIBUTING 的标题格式 |
 
 > 后续代码实现按 7.2 的目录映射进行；本文档随实现迭代更新版本号。

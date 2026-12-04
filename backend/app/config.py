@@ -2,8 +2,8 @@
 FitPulse Backend Configuration
 Reads from environment variables / .env file.
 """
+
 from pydantic_settings import BaseSettings
-from typing import List
 
 
 class Settings(BaseSettings):
@@ -13,6 +13,14 @@ class Settings(BaseSettings):
 
     # Anthropic Claude
     ANTHROPIC_API_KEY: str = ""
+    ANTHROPIC_MODEL: str = "claude-sonnet-5-5"
+    ANTHROPIC_VISION_MODEL: str = "claude-sonnet-5-5"
+    ANTHROPIC_MAX_TOKENS: int = 2048
+
+    # Agent orchestration
+    AGENT_MAX_TOOL_ROUNDS: int = 4
+    MOCK_EXTERNAL_SERVICES: bool = True
+    IMAGE_URL_ALLOWED_HOSTS: list[str] = ["minio.local", "localhost", "minio"]
 
     # MySQL
     DATABASE_URL: str = "mysql+pymysql://fitpulse:fitpulse2024@localhost:3306/fitpulse"
@@ -45,7 +53,7 @@ class Settings(BaseSettings):
     JWT_EXPIRE_MINUTES: int = 1440
 
     # CORS
-    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:5173"]
+    CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:5173"]
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 
