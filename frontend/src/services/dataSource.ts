@@ -190,7 +190,7 @@ const httpSource: DataSource = {
       `${API_BASE}${API_PREFIX}/correction`,
       { method: "POST", body: form, signal },
       (e) => {
-        if (e.type === "correction") report = e.data;
+        if (e.type === "correction") report = toReport(e.data as unknown as Raw);
         onEvent(e);
       },
       signal
