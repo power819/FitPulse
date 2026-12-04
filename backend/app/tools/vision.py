@@ -176,6 +176,7 @@ class OpenAICompatibleVisionClient:
                         "model": self.model,
                         "max_tokens": self.max_tokens,
                         "messages": [
+                            {"role": "system", "content": _VISION_SYSTEM_PROMPT},
                             {
                                 "role": "user",
                                 "content": [

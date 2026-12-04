@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     # 视觉模型（体态纠正）；openai_compatible 时用于看图
     VISION_API_KEY: str = ""
     VISION_API_BASE: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-    VISION_MODEL: str = "qwen-vl-max"
+    VISION_MODEL: str = "qwen3-vl-plus"
 
     # Agent orchestration
     AGENT_MAX_TOOL_ROUNDS: int = 4

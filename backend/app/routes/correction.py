@@ -100,9 +100,9 @@ def _demo_analysis(description: str, exercise_name: str) -> dict[str, Any]:
         if any(keyword in text for keyword in keywords)
     ]
     if not issues:
-        overall = "已收到动作照片。未从文字描述中识别出明确风险点，建议按标准动作要领逐项自查。"
+        overall = "视觉模型未启用：已收到动作照片，但本次仅基于文字描述分析，未识别出明确风险点；建议按标准动作要领逐项自查。"
     else:
-        overall = "已收到动作照片，并根据你的描述给出初步自查建议；完整视觉分析将在 AI 视觉模块接入后自动生成。"
+        overall = "视觉模型未启用：已收到动作照片，本次仅基于文字描述给出初步自查建议。"
     safety_note = ""
     if any(keyword in text for keyword in PAIN_KEYWORDS):
         safety_note = "你描述中出现了疼痛/不适信号：请立即停止训练并咨询医生，不要带痛训练。"
@@ -124,7 +124,7 @@ async def _analyze(
         vision = get_vision_client()
         absolute_url = photo_url
         if photo_url.startswith("/"):
-            absolute_url = base_url.rstrip("/") + photo_url
+            absolute_url = base_url + photo_url
 
         payload = await vision.analyze(
             absolute_url,
@@ -133,6 +133,19 @@ async def _analyze(
         )
         if not isinstance(payload, dict) or payload.get("mock"):
             return _demo_analysis(description, exercise_name)
+
+        try:
+            confidence = float(payload.get("confidence", 0.0))
+        except (TypeError, ValueError):
+            confidence = 0.0
+        if confidence < 0.5:
+            return {
+                "overall_assessment": "未能从照片中识别出明确的训练动作，请上传全身侧面、光线充足的动作照片后重试。",
+                "safety_note": "",
+                "issues": [],
+                "detected_exercise": "",
+                "vision": True,
+            }
 
         detected = str(
             payload.get("detected_exercise")
@@ -174,7 +187,13 @@ async def _analyze(
             "vision": True,
         }
     except Exception:
-        return _demo_analysis(description, exercise_name)
+        logger.exception(
+            "视觉分析失败，回退文字规则（检查 VISION_API_KEY 是否有效、"
+            "VISION_MODEL 是否为 qwen3-vl-plus、是否已开通视觉模型权限）"
+        )
+        result = _demo_analysis(description, exercise_name)
+        result["vision"] = False
+        return result
 
 
 @router.post("/uploads")
@@ -221,7 +240,11 @@ async def analyze_posture(
     user_id = user.id
     desc = description.strip()
     ex = exercise_name.strip()
-    base_url = str(request.base_url)
+    # 反代（Railway）后 request.base_url 给的是内网 http，且可能协议异常；直接用 Host 头
+    # + x-forwarded-proto 拼对外绝对地址，末尾不带斜杠，避免视觉下载图片时协议被剥掉。
+    scheme = (request.headers.get("x-forwarded-proto") or "https").split(",")[0].strip()
+    host = request.headers.get("host") or request.url.hostname or ""
+    base_url = f"{scheme}://{host}"
 
     async def event_stream():
         yield _sse({"type": "thinking", "content": "正在识别动作与拍摄角度…"})
