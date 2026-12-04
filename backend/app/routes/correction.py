@@ -21,15 +21,20 @@ from typing import Any
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-from app.models.database import get_db
+from app.models.database import SessionLocal, get_db
 from app.models.models import CorrectionIssue, PostureCorrection, User
 from app.models.schemas import CorrectionHistoryOut, CorrectionOut
 from app.routes.utils import correction_to_dict, current_user
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+
+def _sse(event: dict[str, Any]) -> str:
+    return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 ALLOWED_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
@@ -116,61 +121,96 @@ def _analyze(photo_url: str, description: str, exercise_name: str) -> dict[str, 
     return _demo_analysis(description, exercise_name)
 
 
-@router.post("/correction", response_model=CorrectionOut)
-async def analyze_posture(
-    file: UploadFile | None = File(default=None),
-    image: UploadFile | None = File(default=None),
-    description: str = Form(default=""),
-    exercise_name: str = Form(default=""),
-    user: User = Depends(current_user),
-    db: Session = Depends(get_db),
-) -> dict[str, Any]:
-    """上传动作照片 → 生成并保存姿态纠正报告。"""
-    upload = file or image
-    if upload is None:
-        raise HTTPException(status_code=400, detail="请上传动作照片（字段名 file 或 image）")
-
-    content_type = upload.content_type or ""
+@router.post("/uploads")
+async def upload_image(file: UploadFile = File(...)) -> dict[str, Any]:
+    """上传图片，返回可用 URL（前端 uploadImage 契约）。"""
+    content_type = file.content_type or ""
     if content_type and not content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="仅支持 JPG/PNG/WebP 图片")
-
-    data = await upload.read()
+    data = await file.read()
     if not data:
         raise HTTPException(status_code=400, detail="上传文件为空")
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="图片大小不能超过 10MB")
+    return {"url": _save_upload(file, data)}
 
-    photo_url = _save_upload(upload, data)
-    analysis = _analyze(photo_url, description.strip(), exercise_name.strip())
 
-    correction = PostureCorrection(
-        user_id=user.id,
-        photo_url=photo_url,
-        overall_assessment=str(analysis.get("overall_assessment", "")),
-        safety_note=str(analysis.get("safety_note") or ""),
-    )
-    db.add(correction)
-    db.flush()
+@router.post("/correction")
+async def analyze_posture(
+    file: UploadFile | None = File(default=None),
+    image: UploadFile | None = File(default=None),
+    photo_url: str = Form(default=""),
+    description: str = Form(default=""),
+    exercise_name: str = Form(default=""),
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    """上传动作照片 → 流式返回姿态纠正报告（SSE，与前端 dataSource 契约一致）。"""
+    upload = file or image
+    if upload is None and not photo_url.strip():
+        raise HTTPException(status_code=400, detail="请上传动作照片（字段名 file 或 image，或 photo_url）")
 
-    for issue in analysis.get("issues") or []:
-        if not isinstance(issue, dict) or not issue.get("body_part"):
-            continue
-        severity = issue.get("severity")
-        if severity not in ("mild", "moderate", "severe"):
-            severity = "moderate"
-        db.add(
-            CorrectionIssue(
-                correction_id=correction.id,
-                body_part=str(issue.get("body_part"))[:50],
-                severity=severity,
-                problem=str(issue.get("problem", "")),
-                correction=str(issue.get("correction", "")),
+    if upload is not None:
+        content_type = upload.content_type or ""
+        if content_type and not content_type.startswith("image/"):
+            raise HTTPException(status_code=400, detail="仅支持 JPG/PNG/WebP 图片")
+        data = await upload.read()
+        if not data:
+            raise HTTPException(status_code=400, detail="上传文件为空")
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="图片大小不能超过 10MB")
+        photo_url = _save_upload(upload, data)
+
+    user_id = user.id
+    desc = description.strip()
+    ex = exercise_name.strip()
+
+    async def event_stream():
+        yield _sse({"type": "thinking", "content": "正在识别动作与拍摄角度…"})
+        yield _sse({"type": "tool_call", "tool": "analyze_posture", "label": "比对图片与知识库姿态要点", "status": "running"})
+
+        analysis = _analyze(photo_url, desc, ex)
+
+        yield _sse({"type": "tool_call", "tool": "analyze_posture", "label": "比对知识库姿态要点", "status": "done"})
+
+        with SessionLocal() as session:
+            correction = PostureCorrection(
+                user_id=user_id,
+                photo_url=photo_url,
+                overall_assessment=str(analysis.get("overall_assessment", "")),
+                safety_note=str(analysis.get("safety_note") or ""),
             )
-        )
+            session.add(correction)
+            session.flush()
+            for issue in analysis.get("issues") or []:
+                if not isinstance(issue, dict) or not issue.get("body_part"):
+                    continue
+                severity = issue.get("severity")
+                if severity not in ("mild", "moderate", "severe"):
+                    severity = "moderate"
+                session.add(
+                    CorrectionIssue(
+                        correction_id=correction.id,
+                        body_part=str(issue.get("body_part"))[:50],
+                        severity=severity,
+                        problem=str(issue.get("problem", "")),
+                        correction=str(issue.get("correction", "")),
+                    )
+                )
+            session.commit()
+            session.refresh(correction)
+            report = correction_to_dict(correction)
+            report["exercise_name"] = (
+                ex or _infer_exercise(desc) or str(analysis.get("detected_exercise", "") or "")
+            )
 
-    db.commit()
-    db.refresh(correction)
-    return correction_to_dict(correction)
+        overall = str(analysis.get("overall_assessment", "") or "")
+        if overall:
+            yield _sse({"type": "text", "content": overall})
+        yield _sse({"type": "correction", "data": report})
+        yield _sse({"type": "done"})
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
 
 
 @router.get("/correction/history", response_model=CorrectionHistoryOut)
@@ -189,9 +229,24 @@ def correction_history(
         .limit(size)
         .all()
     )
+    items = [correction_to_dict(row) for row in rows]
     return {
-        "history": [correction_to_dict(row) for row in rows],
+        "history": items,
+        "items": items,  # 兼容前端 dataSource（读 items 字段）
         "total": total,
         "page": page,
         "page_size": size,
     }
+
+
+@router.get("/correction/{correction_id}", response_model=CorrectionOut)
+def get_correction(
+    correction_id: str,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """获取单条纠错记录详情。"""
+    correction = db.get(PostureCorrection, correction_id)
+    if correction is None or correction.user_id != user.id:
+        raise HTTPException(status_code=404, detail="纠错记录不存在")
+    return correction_to_dict(correction)

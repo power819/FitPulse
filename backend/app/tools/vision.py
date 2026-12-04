@@ -267,7 +267,7 @@ def get_vision_client() -> AnthropicVisionClient | OpenAICompatibleVisionClient 
             return OpenAICompatibleVisionClient(
                 api_key=api_key,
                 model=settings.VISION_MODEL,
-                api_base=settings.LLM_API_BASE,
+                api_base=settings.VISION_API_BASE,
             )
     if settings.ANTHROPIC_API_KEY:
         return AnthropicVisionClient(

@@ -79,10 +79,12 @@ def exercise_to_dict(exercise: Exercise) -> dict[str, Any]:
 
 
 def plan_exercise_to_dict(plan_exercise: PlanExercise) -> dict[str, Any]:
+    exercise_name = plan_exercise.exercise.name if plan_exercise.exercise else ""
     return {
         "id": plan_exercise.id,
         "exercise_id": plan_exercise.exercise_id,
-        "exercise_name": plan_exercise.exercise.name if plan_exercise.exercise else "",
+        "exercise_name": exercise_name,
+        "name": exercise_name,  # 兼容前端 dataSource（读 name 字段）
         "sets": plan_exercise.sets,
         "reps": plan_exercise.reps,
         "rest_seconds": plan_exercise.rest_seconds,

@@ -25,7 +25,8 @@ class Settings(BaseSettings):
     LLM_MAX_TOKENS: int = 2048
 
     # 视觉模型（体态纠正）；openai_compatible 时用于看图
-    VISION_API_KEY: str = ""         # 为空时回退 LLM_API_KEY
+    VISION_API_KEY: str = ""
+    VISION_API_BASE: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     VISION_MODEL: str = "qwen-vl-max"
 
     # Agent orchestration

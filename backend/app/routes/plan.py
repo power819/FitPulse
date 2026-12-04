@@ -140,15 +140,16 @@ def _parse_generate_request(
     return goal, level, weekly_days, equipment
 
 
-@router.post("/plan/generate", response_model=PlanOut)
-def generate_plan(
-    payload: PlanGenerateRequest | None = None,
-    user: User = Depends(current_user),
-    db: Session = Depends(get_db),
+def _build_plan(
+    db: Session,
+    user: User,
+    goal: str,
+    level: str,
+    weekly_days: int,
+    equipment: list[str],
+    week_start: date,
 ) -> dict[str, Any]:
-    """生成（或重建）当前周的个性化训练计划。"""
-    goal, level, weekly_days, equipment = _parse_generate_request(payload, user)
-
+    """按给定参数生成/重建某一周的计划，返回 plan_to_dict。"""
     catalog = load_catalog()
     if not catalog:
         raise HTTPException(
@@ -156,7 +157,6 @@ def generate_plan(
             detail="知识库未就绪，暂时无法生成训练计划（请检查 FitPulse-KnowledgeBase）",
         )
 
-    week_start = date.today() - timedelta(days=date.today().weekday())
     plan = (
         db.query(TrainingPlan)
         .filter(TrainingPlan.user_id == user.id, TrainingPlan.week_start == week_start)
@@ -218,8 +218,24 @@ def generate_plan(
 
     db.commit()
     db.expire_all()
-    plan = db.get(TrainingPlan, plan.id)
-    return plan_to_dict(plan)
+    return plan_to_dict(db.get(TrainingPlan, plan.id))
+
+
+def _monday_of(offset_weeks: int) -> date:
+    """本周一 + offset_weeks 周（0=本周，-1=上周，1=下周）。"""
+    monday = date.today() - timedelta(days=date.today().weekday())
+    return monday + timedelta(weeks=offset_weeks)
+
+
+@router.post("/plan/generate", response_model=PlanOut)
+def generate_plan(
+    payload: PlanGenerateRequest | None = None,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """生成（或重建）当前周的个性化训练计划。"""
+    goal, level, weekly_days, equipment = _parse_generate_request(payload, user)
+    return _build_plan(db, user, goal, level, weekly_days, equipment, _monday_of(0))
 
 
 @router.get("/plan/{plan_id}", response_model=PlanOut)
@@ -228,7 +244,23 @@ def get_plan(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    """获取训练计划详情（含训练日与动作）。"""
+    """获取训练计划详情（含训练日与动作）。
+
+    兼容前端按周别名取计划：``current`` / ``last`` / ``next``；
+    该周计划不存在时自动生成（与 /plan/generate 一致）。
+    """
+    if plan_id in ("current", "last", "next"):
+        offset = {"current": 0, "last": -1, "next": 1}[plan_id]
+        week_start = _monday_of(offset)
+        plan = (
+            db.query(TrainingPlan)
+            .filter(TrainingPlan.user_id == user.id, TrainingPlan.week_start == week_start)
+            .first()
+        )
+        if plan is None:
+            goal, level, weekly_days, equipment = _parse_generate_request(None, user)
+            return _build_plan(db, user, goal, level, weekly_days, equipment, week_start)
+        return plan_to_dict(plan)
     return plan_to_dict(get_plan_or_404(db, plan_id, user))
 
 
