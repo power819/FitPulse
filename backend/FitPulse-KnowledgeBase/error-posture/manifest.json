@@ -1,0 +1,652 @@
+{
+  "schema_version": "1.0.0",
+  "collection": "fitpulse_error_posture",
+  "language": "zh-CN",
+  "updated_at": "2026-12-02",
+  "description": "FitPulse 错误姿势知识库：15 类常见错误姿势的表现、成因、风险、自查与纠正，服务于动作纠错。",
+  "image_root": "assets",
+  "entries": [
+    {
+      "id": "EP-001",
+      "slug": "lumbar-hyperextension",
+      "name": "腰椎过伸（塌腰）",
+      "aliases": [
+        "塌腰",
+        "腰反弓",
+        "腰椎前凸过度",
+        "Lumbar Hyperextension"
+      ],
+      "category": "错误姿势",
+      "body_region": "腰背",
+      "risk_level": "中",
+      "common_in": [
+        "俯卧撑",
+        "平板支撑",
+        "硬拉",
+        "臀桥"
+      ],
+      "related_exercises": [
+        "EX-004",
+        "EX-005",
+        "EX-006",
+        "EX-007"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "腰椎",
+        "代偿"
+      ],
+      "file": "entries/EP-001-lumbar-hyperextension.md",
+      "image": "assets/EP-001-lumbar-hyperextension.svg",
+      "source_ids": [
+        "S3",
+        "S6",
+        "S7",
+        "S8"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-15"
+    },
+    {
+      "id": "EP-002",
+      "slug": "lumbar-flexion-rounding",
+      "name": "腰椎屈曲（弓背）",
+      "aliases": [
+        "弓背",
+        "圆背",
+        "弯腰硬拉",
+        "Lumbar Flexion"
+      ],
+      "category": "错误姿势",
+      "body_region": "腰背",
+      "risk_level": "高",
+      "common_in": [
+        "罗马尼亚硬拉",
+        "哑铃划船",
+        "深蹲",
+        "俯身"
+      ],
+      "related_exercises": [
+        "EX-001",
+        "EX-008",
+        "EX-009"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "腰椎",
+        "髋铰链"
+      ],
+      "file": "entries/EP-002-lumbar-flexion-rounding.md",
+      "image": "assets/EP-002-lumbar-flexion-rounding.svg",
+      "source_ids": [
+        "S2",
+        "S3",
+        "S6",
+        "S8"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-15"
+    },
+    {
+      "id": "EP-003",
+      "slug": "knee-valgus",
+      "name": "膝盖内扣（膝外翻）",
+      "aliases": [
+        "膝内扣",
+        "膝盖内收",
+        "膝外翻",
+        "Knee Valgus"
+      ],
+      "category": "错误姿势",
+      "body_region": "膝关节",
+      "risk_level": "中",
+      "common_in": [
+        "深蹲",
+        "弓步蹲",
+        "靠墙静蹲",
+        "开合跳"
+      ],
+      "related_exercises": [
+        "EX-001",
+        "EX-003",
+        "EX-011",
+        "EX-012"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "膝关节",
+        "臀中肌"
+      ],
+      "file": "entries/EP-003-knee-valgus.md",
+      "image": "assets/EP-003-knee-valgus.svg",
+      "source_ids": [
+        "S3",
+        "S6",
+        "S7"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-15"
+    },
+    {
+      "id": "EP-004",
+      "slug": "shoulder-shrugging-neck",
+      "name": "耸肩与颈部代偿",
+      "aliases": [
+        "耸肩",
+        "颈部代偿",
+        "斜方肌紧张",
+        "Shoulder Shrugging"
+      ],
+      "category": "错误姿势",
+      "body_region": "肩颈",
+      "risk_level": "中",
+      "common_in": [
+        "哑铃划船",
+        "肩上推举",
+        "俯卧撑",
+        "引体"
+      ],
+      "related_exercises": [
+        "EX-004",
+        "EX-008",
+        "EX-010"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "肩颈",
+        "代偿"
+      ],
+      "file": "entries/EP-004-shoulder-shrugging-neck.md",
+      "image": "assets/EP-004-shoulder-shrugging-neck.svg",
+      "source_ids": [
+        "S3",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-15"
+    },
+    {
+      "id": "EP-005",
+      "slug": "anterior-pelvic-tilt",
+      "name": "骨盆前倾",
+      "aliases": [
+        "骨盆前倾",
+        "腰前凸",
+        "假翘臀",
+        "Anterior Pelvic Tilt"
+      ],
+      "category": "错误姿势",
+      "body_region": "骨盆",
+      "risk_level": "中",
+      "common_in": [
+        "站姿",
+        "平板支撑",
+        "深蹲",
+        "臀桥"
+      ],
+      "related_exercises": [
+        "EX-001",
+        "EX-002",
+        "EX-005"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "骨盆",
+        "髋屈肌"
+      ],
+      "file": "entries/EP-005-anterior-pelvic-tilt.md",
+      "image": "assets/EP-005-anterior-pelvic-tilt.svg",
+      "source_ids": [
+        "S3",
+        "S6",
+        "S7",
+        "S8"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-15"
+    },
+    {
+      "id": "EP-006",
+      "slug": "momentum-swinging",
+      "name": "借力与惯性摆动",
+      "aliases": [
+        "借力",
+        "惯性摆动",
+        "甩动代偿",
+        "Momentum Swinging",
+        "动作失控"
+      ],
+      "category": "错误姿势",
+      "body_region": "全身动作控制",
+      "risk_level": "中",
+      "common_in": [
+        "哑铃划船",
+        "肩上推举",
+        "哑铃硬拉",
+        "开合跳"
+      ],
+      "related_exercises": [
+        "EX-008",
+        "EX-010",
+        "EX-012"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "动作控制",
+        "节奏"
+      ],
+      "file": "entries/EP-006-momentum-swinging.md",
+      "image": "assets/EP-006-momentum-swinging.svg",
+      "source_ids": [
+        "S2",
+        "S5",
+        "S7"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-15"
+    },
+    {
+      "id": "EP-007",
+      "slug": "heel-lift-forward-shift",
+      "name": "脚跟离地与重心前移",
+      "aliases": [
+        "脚跟离地",
+        "重心前移",
+        "踮脚下蹲",
+        "Heel Lift",
+        "Forward Weight Shift"
+      ],
+      "category": "错误姿势",
+      "body_region": "足踝",
+      "risk_level": "中",
+      "common_in": [
+        "深蹲",
+        "弓步蹲",
+        "靠墙静蹲",
+        "高脚杯深蹲",
+        "侧向弓步"
+      ],
+      "related_exercises": [
+        "EX-001",
+        "EX-003",
+        "EX-011",
+        "EX-013",
+        "EX-014"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "足踝",
+        "重心"
+      ],
+      "file": "entries/EP-007-heel-lift-forward-shift.md",
+      "image": "assets/EP-007-heel-lift-forward-shift.svg",
+      "source_ids": [
+        "S3",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    },
+    {
+      "id": "EP-008",
+      "slug": "elbow-flare",
+      "name": "肘部外展过度",
+      "aliases": [
+        "肘部外展",
+        "手肘打开",
+        "肘外翻",
+        "Elbow Flare",
+        "Elbow Out"
+      ],
+      "category": "错误姿势",
+      "body_region": "肩肘",
+      "risk_level": "中",
+      "common_in": [
+        "俯卧撑",
+        "哑铃肩上推举",
+        "哑铃划船",
+        "哑铃卧推"
+      ],
+      "related_exercises": [
+        "EX-004",
+        "EX-008",
+        "EX-010"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "肩肘",
+        "推类动作"
+      ],
+      "file": "entries/EP-008-elbow-flare.md",
+      "image": "assets/EP-008-elbow-flare.svg",
+      "source_ids": [
+        "S2",
+        "S3",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    },
+    {
+      "id": "EP-009",
+      "slug": "wrist-collapse",
+      "name": "手腕塌陷与腕过伸",
+      "aliases": [
+        "手腕塌陷",
+        "塌腕",
+        "腕过伸",
+        "Wrist Collapse",
+        "Wrist Hyperextension"
+      ],
+      "category": "错误姿势",
+      "body_region": "手腕",
+      "risk_level": "中",
+      "common_in": [
+        "俯卧撑",
+        "平板支撑",
+        "哑铃肩上推举",
+        "登山跑"
+      ],
+      "related_exercises": [
+        "EX-004",
+        "EX-005",
+        "EX-010",
+        "EX-015"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "手腕",
+        "支撑"
+      ],
+      "file": "entries/EP-009-wrist-collapse.md",
+      "image": "assets/EP-009-wrist-collapse.svg",
+      "source_ids": [
+        "S3",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    },
+    {
+      "id": "EP-010",
+      "slug": "head-forward",
+      "name": "头颈前伸与低头",
+      "aliases": [
+        "头前伸",
+        "探头",
+        "低头",
+        "Head Forward",
+        "Chin Poking",
+        "颈部前伸"
+      ],
+      "category": "错误姿势",
+      "body_region": "头颈",
+      "risk_level": "中",
+      "common_in": [
+        "俯卧撑",
+        "平板支撑",
+        "哑铃划船",
+        "哑铃肩上推举"
+      ],
+      "related_exercises": [
+        "EX-004",
+        "EX-005",
+        "EX-008",
+        "EX-010"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "头颈",
+        "颈椎"
+      ],
+      "file": "entries/EP-010-head-forward.md",
+      "image": "assets/EP-010-head-forward.svg",
+      "source_ids": [
+        "S2",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    },
+    {
+      "id": "EP-011",
+      "slug": "breath-holding-dizziness",
+      "name": "憋气与头晕",
+      "aliases": [
+        "憋气",
+        "屏气",
+        "瓦式呼吸误用",
+        "Breath Holding",
+        "Valsalva Misuse",
+        "运动头晕"
+      ],
+      "category": "错误姿势",
+      "body_region": "全身动作控制",
+      "risk_level": "中",
+      "common_in": [
+        "深蹲",
+        "硬拉",
+        "肩上推举",
+        "平板支撑"
+      ],
+      "related_exercises": [
+        "EX-001",
+        "EX-005",
+        "EX-009",
+        "EX-010",
+        "EX-013"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "呼吸",
+        "安全"
+      ],
+      "file": "entries/EP-011-breath-holding.md",
+      "image": "assets/EP-011-breath-holding.svg",
+      "source_ids": [
+        "S2",
+        "S5",
+        "S6",
+        "S8"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    },
+    {
+      "id": "EP-012",
+      "slug": "pelvic-drop",
+      "name": "单腿支撑骨盆下沉",
+      "aliases": [
+        "骨盆下沉",
+        "骨盆侧倾",
+        "单腿塌胯",
+        "Pelvic Drop",
+        "Trendelenburg",
+        "臀中肌无力"
+      ],
+      "category": "错误姿势",
+      "body_region": "骨盆",
+      "risk_level": "中",
+      "common_in": [
+        "弓步蹲",
+        "侧向弓步",
+        "单腿臀桥",
+        "开合跳",
+        "上台阶"
+      ],
+      "related_exercises": [
+        "EX-003",
+        "EX-012",
+        "EX-014"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "骨盆",
+        "臀中肌"
+      ],
+      "file": "entries/EP-012-pelvic-drop.md",
+      "image": "assets/EP-012-pelvic-drop.svg",
+      "source_ids": [
+        "S3",
+        "S6",
+        "S7"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    },
+    {
+      "id": "EP-013",
+      "slug": "joint-lockout-hyperextension",
+      "name": "关节锁死与过伸",
+      "aliases": [
+        "关节锁死",
+        "膝盖锁死",
+        "肘关节锁死",
+        "Joint Lockout",
+        "Hyperextension"
+      ],
+      "category": "错误姿势",
+      "body_region": "膝肘",
+      "risk_level": "中",
+      "common_in": [
+        "深蹲",
+        "肩上推举",
+        "俯卧撑",
+        "腿举"
+      ],
+      "related_exercises": [
+        "EX-001",
+        "EX-004",
+        "EX-010",
+        "EX-013"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "膝关节",
+        "肘关节"
+      ],
+      "file": "entries/EP-013-joint-lockout.md",
+      "image": "assets/EP-013-joint-lockout.svg",
+      "source_ids": [
+        "S2",
+        "S3",
+        "S5",
+        "S6"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    },
+    {
+      "id": "EP-014",
+      "slug": "rounded-shoulders",
+      "name": "圆肩与含胸",
+      "aliases": [
+        "圆肩",
+        "含胸",
+        "上交叉",
+        "Rounded Shoulders",
+        "Upper Crossed",
+        "肩内旋"
+      ],
+      "category": "错误姿势",
+      "body_region": "肩颈",
+      "risk_level": "低",
+      "common_in": [
+        "坐姿",
+        "哑铃划船",
+        "哑铃肩上推举",
+        "俯卧撑"
+      ],
+      "related_exercises": [
+        "EX-004",
+        "EX-008",
+        "EX-010"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "肩颈",
+        "姿势"
+      ],
+      "file": "entries/EP-014-rounded-shoulders.md",
+      "image": "assets/EP-014-rounded-shoulders.svg",
+      "source_ids": [
+        "S3",
+        "S6",
+        "S7"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    },
+    {
+      "id": "EP-015",
+      "slug": "range-control-loss",
+      "name": "动作幅度失控与超范围代偿",
+      "aliases": [
+        "幅度失控",
+        "超范围",
+        "借力反弹",
+        "Range Control Loss",
+        "Overshooting",
+        "动作失控"
+      ],
+      "category": "错误姿势",
+      "body_region": "全身动作控制",
+      "risk_level": "中",
+      "common_in": [
+        "深蹲",
+        "弓步蹲",
+        "哑铃肩上推举",
+        "哑铃罗马尼亚硬拉",
+        "高脚杯深蹲"
+      ],
+      "related_exercises": [
+        "EX-001",
+        "EX-003",
+        "EX-009",
+        "EX-010",
+        "EX-013",
+        "EX-014"
+      ],
+      "tags": [
+        "错误姿势",
+        "动作纠错",
+        "动作控制",
+        "幅度"
+      ],
+      "file": "entries/EP-015-range-control-loss.md",
+      "image": "assets/EP-015-range-control-loss.svg",
+      "source_ids": [
+        "S2",
+        "S5",
+        "S6",
+        "S7"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    }
+  ]
+}

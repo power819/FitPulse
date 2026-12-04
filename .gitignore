@@ -24,6 +24,8 @@ backend/uploads/
 .env
 .env.local
 .env.production
+# 前端生产构建配置（非密钥，需随 Docker 打包上传 Railway）
+!frontend/.env.production
 
 # IDE
 .vscode/

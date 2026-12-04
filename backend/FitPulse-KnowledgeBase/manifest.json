@@ -1,0 +1,633 @@
+{
+  "schema_version": "1.0.0",
+  "collection": "fitpulse_exercises",
+  "language": "zh-CN",
+  "updated_at": "2026-12-02",
+  "description": "FitPulse 居家健身标准动作知识库：15 个动作，覆盖蹲、髋主导、单腿、推、拉、核心与心肺模式，服务于动作查询、计划生成与动作纠错。",
+  "image_root": "assets/exercises",
+  "entries": [
+    {
+      "id": "EX-001",
+      "slug": "bodyweight-squat",
+      "name": "自重深蹲",
+      "aliases": [
+        "深蹲",
+        "徒手深蹲",
+        "Bodyweight Squat"
+      ],
+      "category": "下肢力量",
+      "movement_pattern": "squat",
+      "difficulty": "入门",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "股四头肌",
+        "臀大肌"
+      ],
+      "secondary_muscles": [
+        "腘绳肌",
+        "内收肌群",
+        "竖脊肌",
+        "核心肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "8–12 次",
+      "default_rest_seconds": 60,
+      "file": "exercises/01-bodyweight-squat.md",
+      "image": "assets/exercises/01-bodyweight-squat.svg",
+      "source_ids": [
+        "S1",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-002",
+      "slug": "glute-bridge",
+      "name": "臀桥",
+      "aliases": [
+        "臀桥",
+        "桥式",
+        "Glute Bridge"
+      ],
+      "category": "下肢力量",
+      "movement_pattern": "hinge",
+      "difficulty": "入门",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "臀大肌",
+        "腘绳肌"
+      ],
+      "secondary_muscles": [
+        "腹部深层肌群",
+        "竖脊肌",
+        "内收肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "10–15 次",
+      "default_rest_seconds": 60,
+      "file": "exercises/02-glute-bridge.md",
+      "image": "assets/exercises/02-glute-bridge.svg",
+      "source_ids": [
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-003",
+      "slug": "reverse-lunge",
+      "name": "后撤弓步蹲",
+      "aliases": [
+        "后撤弓步",
+        "反向弓步",
+        "Reverse Lunge"
+      ],
+      "category": "下肢力量",
+      "movement_pattern": "lunge",
+      "difficulty": "进阶",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "股四头肌",
+        "臀大肌"
+      ],
+      "secondary_muscles": [
+        "腘绳肌",
+        "内收肌群",
+        "小腿肌群",
+        "核心肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "每侧 8–10 次",
+      "default_rest_seconds": 60,
+      "file": "exercises/03-reverse-lunge.md",
+      "image": "assets/exercises/03-reverse-lunge.svg",
+      "source_ids": [
+        "S1",
+        "S3",
+        "S4"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-004",
+      "slug": "push-up",
+      "name": "俯卧撑（含跪姿退阶）",
+      "aliases": [
+        "俯卧撑",
+        "伏地挺身",
+        "Push-up",
+        "跪姿俯卧撑",
+        "上斜俯卧撑"
+      ],
+      "category": "上肢推力",
+      "movement_pattern": "horizontal_push",
+      "difficulty": "进阶",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "胸大肌",
+        "肱三头肌",
+        "三角肌前束"
+      ],
+      "secondary_muscles": [
+        "核心肌群",
+        "臀大肌",
+        "前锯肌"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "6–12 次",
+      "default_rest_seconds": 60,
+      "file": "exercises/04-push-up.md",
+      "image": "assets/exercises/04-push-up.svg",
+      "source_ids": [
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-005",
+      "slug": "forearm-plank",
+      "name": "前臂平板支撑",
+      "aliases": [
+        "平板支撑",
+        "肘撑平板",
+        "Forearm Plank"
+      ],
+      "category": "核心稳定",
+      "movement_pattern": "core_anti_extension",
+      "difficulty": "入门",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "腹直肌",
+        "腹斜肌",
+        "腹横肌"
+      ],
+      "secondary_muscles": [
+        "竖脊肌",
+        "臀大肌",
+        "肩带稳定肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "20–30 秒",
+      "default_rest_seconds": 45,
+      "file": "exercises/05-forearm-plank.md",
+      "image": "assets/exercises/05-forearm-plank.svg",
+      "source_ids": [
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-006",
+      "slug": "dead-bug",
+      "name": "死虫式",
+      "aliases": [
+        "死虫",
+        "仰卧对侧伸展",
+        "Dead Bug"
+      ],
+      "category": "核心稳定",
+      "movement_pattern": "core_anti_extension",
+      "difficulty": "入门",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "腹横肌",
+        "腹直肌",
+        "腹斜肌"
+      ],
+      "secondary_muscles": [
+        "髋屈肌",
+        "臀大肌",
+        "竖脊肌"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "每侧 6–8 次",
+      "default_rest_seconds": 45,
+      "file": "exercises/06-dead-bug.md",
+      "image": "assets/exercises/06-dead-bug.svg",
+      "source_ids": [
+        "S3",
+        "S4"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-007",
+      "slug": "bird-dog",
+      "name": "鸟狗式",
+      "aliases": [
+        "鸟狗",
+        "四点支撑对侧伸展",
+        "Bird Dog"
+      ],
+      "category": "核心稳定",
+      "movement_pattern": "core_anti_rotation",
+      "difficulty": "入门",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "腹横肌",
+        "腹斜肌",
+        "竖脊肌"
+      ],
+      "secondary_muscles": [
+        "臀大肌",
+        "三角肌",
+        "肩袖肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "每侧 6–8 次",
+      "default_rest_seconds": 45,
+      "file": "exercises/07-bird-dog.md",
+      "image": "assets/exercises/07-bird-dog.svg",
+      "source_ids": [
+        "S3",
+        "S4"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-008",
+      "slug": "dumbbell-row",
+      "name": "哑铃单臂俯身划船",
+      "aliases": [
+        "单臂划船",
+        "哑铃划船",
+        "Dumbbell Row",
+        "One-arm Row"
+      ],
+      "category": "上肢拉力",
+      "movement_pattern": "horizontal_pull",
+      "difficulty": "进阶",
+      "equipment": [
+        "哑铃",
+        "稳固椅子或训练凳"
+      ],
+      "primary_muscles": [
+        "背阔肌",
+        "菱形肌",
+        "中下斜方肌"
+      ],
+      "secondary_muscles": [
+        "肱二头肌",
+        "三角肌后束",
+        "前臂肌群",
+        "核心肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "每侧 8–12 次",
+      "default_rest_seconds": 60,
+      "file": "exercises/08-dumbbell-row.md",
+      "image": "assets/exercises/08-dumbbell-row.svg",
+      "source_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-009",
+      "slug": "dumbbell-rdl",
+      "name": "哑铃罗马尼亚硬拉",
+      "aliases": [
+        "哑铃RDL",
+        "罗马尼亚硬拉",
+        "Dumbbell Romanian Deadlift",
+        "RDL"
+      ],
+      "category": "下肢力量",
+      "movement_pattern": "hinge",
+      "difficulty": "进阶",
+      "equipment": [
+        "哑铃"
+      ],
+      "primary_muscles": [
+        "腘绳肌",
+        "臀大肌"
+      ],
+      "secondary_muscles": [
+        "竖脊肌",
+        "内收肌群",
+        "前臂肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "8–12 次",
+      "default_rest_seconds": 60,
+      "file": "exercises/09-dumbbell-rdl.md",
+      "image": "assets/exercises/09-dumbbell-rdl.svg",
+      "source_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-010",
+      "slug": "dumbbell-shoulder-press",
+      "name": "哑铃肩上推举",
+      "aliases": [
+        "哑铃推举",
+        "肩上推举",
+        "Dumbbell Shoulder Press",
+        "Overhead Press"
+      ],
+      "category": "上肢推力",
+      "movement_pattern": "vertical_push",
+      "difficulty": "进阶",
+      "equipment": [
+        "哑铃"
+      ],
+      "primary_muscles": [
+        "三角肌前束",
+        "三角肌中束",
+        "肱三头肌"
+      ],
+      "secondary_muscles": [
+        "上胸大肌",
+        "斜方肌上束",
+        "核心肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "8–12 次",
+      "default_rest_seconds": 60,
+      "file": "exercises/10-dumbbell-shoulder-press.md",
+      "image": "assets/exercises/10-dumbbell-shoulder-press.svg",
+      "source_ids": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-011",
+      "slug": "wall-sit",
+      "name": "靠墙静蹲",
+      "aliases": [
+        "墙蹲",
+        "靠墙蹲",
+        "Wall Sit"
+      ],
+      "category": "下肢力量",
+      "movement_pattern": "squat",
+      "difficulty": "入门",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "股四头肌",
+        "臀大肌"
+      ],
+      "secondary_muscles": [
+        "腘绳肌",
+        "小腿肌群",
+        "核心肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "20–45 秒",
+      "default_rest_seconds": 45,
+      "file": "exercises/11-wall-sit.md",
+      "image": "assets/exercises/11-wall-sit.svg",
+      "source_ids": [
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-012",
+      "slug": "jumping-jack",
+      "name": "开合跳",
+      "aliases": [
+        "开合跳",
+        "Jumping Jack",
+        "Star Jump"
+      ],
+      "category": "心肺体能",
+      "movement_pattern": "cardio",
+      "difficulty": "入门",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "小腿肌群",
+        "三角肌",
+        "臀中肌"
+      ],
+      "secondary_muscles": [
+        "股四头肌",
+        "腘绳肌",
+        "核心肌群",
+        "肩袖肌群"
+      ],
+      "impact_level": "中高",
+      "noise_level": "中",
+      "space_requirement": "中",
+      "default_sets": 3,
+      "default_reps": "30 秒",
+      "default_rest_seconds": 30,
+      "file": "exercises/12-jumping-jack.md",
+      "image": "assets/exercises/12-jumping-jack.svg",
+      "source_ids": [
+        "S1",
+        "S3"
+      ],
+      "version": "1.0",
+      "last_reviewed": "2026-11-08"
+    },
+    {
+      "id": "EX-013",
+      "slug": "goblet-squat",
+      "name": "哑铃高脚杯深蹲",
+      "aliases": [
+        "高脚杯深蹲",
+        "杯式深蹲",
+        "哑铃深蹲",
+        "Goblet Squat"
+      ],
+      "category": "下肢力量",
+      "movement_pattern": "squat",
+      "difficulty": "进阶",
+      "equipment": [
+        "哑铃"
+      ],
+      "primary_muscles": [
+        "股四头肌",
+        "臀大肌"
+      ],
+      "secondary_muscles": [
+        "腘绳肌",
+        "内收肌群",
+        "竖脊肌",
+        "核心肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 2,
+      "default_reps": "8–12 次",
+      "default_rest_seconds": 60,
+      "file": "exercises/13-goblet-squat.md",
+      "image": "assets/exercises/13-goblet-squat.svg",
+      "source_ids": [
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    },
+    {
+      "id": "EX-014",
+      "slug": "lateral-lunge",
+      "name": "侧向弓步蹲",
+      "aliases": [
+        "侧弓步",
+        "横向弓步",
+        "侧步蹲",
+        "Lateral Lunge",
+        "Side Lunge"
+      ],
+      "category": "下肢力量",
+      "movement_pattern": "lunge",
+      "difficulty": "入门",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "股四头肌",
+        "臀大肌",
+        "内收肌群"
+      ],
+      "secondary_muscles": [
+        "臀中肌",
+        "腘绳肌",
+        "核心肌群"
+      ],
+      "impact_level": "低",
+      "noise_level": "低",
+      "space_requirement": "中",
+      "default_sets": 2,
+      "default_reps": "每侧 6–10 次",
+      "default_rest_seconds": 60,
+      "file": "exercises/14-lateral-lunge.md",
+      "image": "assets/exercises/14-lateral-lunge.svg",
+      "source_ids": [
+        "S1",
+        "S3",
+        "S4"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    },
+    {
+      "id": "EX-015",
+      "slug": "mountain-climber",
+      "name": "登山跑",
+      "aliases": [
+        "登山者",
+        "俯撑提膝",
+        "Mountain Climber",
+        "爬坡跑"
+      ],
+      "category": "心肺体能",
+      "movement_pattern": "cardio",
+      "difficulty": "进阶",
+      "equipment": [
+        "无"
+      ],
+      "primary_muscles": [
+        "核心肌群",
+        "髋屈肌"
+      ],
+      "secondary_muscles": [
+        "肩带稳定肌群",
+        "股四头肌",
+        "臀大肌",
+        "小腿肌群"
+      ],
+      "impact_level": "中",
+      "noise_level": "低",
+      "space_requirement": "小",
+      "default_sets": 3,
+      "default_reps": "20–30 秒",
+      "default_rest_seconds": 30,
+      "file": "exercises/15-mountain-climber.md",
+      "image": "assets/exercises/15-mountain-climber.svg",
+      "source_ids": [
+        "S1",
+        "S3",
+        "S4"
+      ],
+      "version": "1.1",
+      "last_reviewed": "2026-12-02"
+    }
+  ]
+}
