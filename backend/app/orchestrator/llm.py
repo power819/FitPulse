@@ -12,6 +12,8 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+import httpx
+
 from app.config import settings
 
 
@@ -146,6 +148,206 @@ class AnthropicLLMClient:
             raise LLMUnavailable(str(exc)) from exc
 
 
+def _anthropic_messages_to_openai(
+    system: str, messages: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """把 engine 传入的 Anthropic 风格 messages（content 为 block 数组）转成 OpenAI 风格。"""
+    result: list[dict[str, Any]] = []
+    if system:
+        result.append({"role": "system", "content": system})
+
+    for msg in messages:
+        role = msg.get("role")
+        content = msg.get("content")
+        if role == "assistant":
+            text_parts: list[str] = []
+            tool_calls: list[dict[str, Any]] = []
+            if isinstance(content, list):
+                for block in content:
+                    block_type = block.get("type")
+                    if block_type == "text":
+                        text_parts.append(block.get("text", ""))
+                    elif block_type == "tool_use":
+                        tool_calls.append(
+                            {
+                                "id": block.get("id", ""),
+                                "type": "function",
+                                "function": {
+                                    "name": block.get("name", ""),
+                                    "arguments": json.dumps(
+                                        block.get("input", {}), ensure_ascii=False
+                                    ),
+                                },
+                            }
+                        )
+            elif isinstance(content, str):
+                text_parts.append(content)
+            entry: dict[str, Any] = {
+                "role": "assistant",
+                "content": "".join(text_parts) or "",
+            }
+            if tool_calls:
+                entry["tool_calls"] = tool_calls
+            result.append(entry)
+        elif role == "user":
+            if isinstance(content, list):
+                text_parts: list[str] = []
+                tool_results: list[dict[str, Any]] = []
+                for block in content:
+                    block_type = block.get("type")
+                    if block_type == "text":
+                        text_parts.append(block.get("text", ""))
+                    elif block_type == "tool_result":
+                        tool_results.append(
+                            {
+                                "role": "tool",
+                                "tool_call_id": block.get("tool_use_id", ""),
+                                "content": block.get("content", ""),
+                            }
+                        )
+                if text_parts:
+                    result.append({"role": "user", "content": "".join(text_parts)})
+                result.extend(tool_results)
+            else:
+                result.append({"role": "user", "content": content or ""})
+    return result
+
+
+def _anthropic_tools_to_openai(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """把 Anthropic 风格 tools（name/description/input_schema）转成 OpenAI function calling 格式。"""
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": tool.get("name", ""),
+                "description": tool.get("description", ""),
+                "parameters": tool.get("input_schema", {}),
+            },
+        }
+        for tool in (tools or [])
+    ]
+
+
+class OpenAICompatibleLLMClient:
+    """OpenAI 兼容 /chat/completions 客户端（阿里云百炼 DeepSeek / 各类中转站）。
+
+    与 AnthropicLLMClient 一样实现 ``stream_turn`` 并产出中立事件，engine 无感知。
+    """
+
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        *,
+        api_base: str = "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        max_tokens: int = 2048,
+        temperature: float = 0.3,
+        timeout: float = 120.0,
+    ) -> None:
+        self.api_key = api_key
+        self.model = model
+        self.api_base = api_base.rstrip("/")
+        self.max_tokens = max_tokens
+        self.temperature = temperature
+        self.timeout = timeout
+
+    @property
+    def available(self) -> bool:
+        return bool(self.api_key)
+
+    async def stream_turn(
+        self,
+        *,
+        system: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+    ) -> AsyncIterator[Any]:
+        if not self.api_key:
+            raise LLMUnavailable("LLM_API_KEY is not configured")
+
+        openai_messages = _anthropic_messages_to_openai(system, messages)
+        openai_tools = _anthropic_tools_to_openai(tools)
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": openai_messages,
+            "max_tokens": self.max_tokens,
+            "temperature": self.temperature,
+            "stream": True,
+        }
+        if openai_tools:
+            payload["tools"] = openai_tools
+
+        headers = {"Authorization": f"Bearer {self.api_key}"}
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout) as client:
+                async with client.stream(
+                    "POST",
+                    f"{self.api_base}/chat/completions",
+                    json=payload,
+                    headers=headers,
+                ) as resp:
+                    if resp.status_code != 200:
+                        body = (await resp.aread()).decode("utf-8", "replace")
+                        raise LLMUnavailable(f"LLM HTTP {resp.status_code}: {body[:300]}")
+                    usage = LLMUsage()
+                    stop_reason: str | None = None
+                    tool_buffers: dict[int, dict[str, str]] = {}
+
+                    async for line in resp.aiter_lines():
+                        if not line or not line.startswith("data:"):
+                            continue
+                        data = line[len("data:"):].strip()
+                        if data == "[DONE]":
+                            break
+                        try:
+                            obj = json.loads(data)
+                        except json.JSONDecodeError:
+                            continue
+                        u = obj.get("usage") or {}
+                        if u.get("prompt_tokens") is not None:
+                            usage.input_tokens = int(u["prompt_tokens"])
+                        if u.get("completion_tokens") is not None:
+                            usage.output_tokens = int(u["completion_tokens"])
+                        choices = obj.get("choices") or []
+                        if not choices:
+                            continue
+                        choice = choices[0]
+                        delta = choice.get("delta") or {}
+                        finish = choice.get("finish_reason")
+                        content = delta.get("content")
+                        if content:
+                            yield LLMTextDelta(content)
+                        for tc in delta.get("tool_calls") or []:
+                            idx = int(tc.get("index", 0))
+                            buf = tool_buffers.setdefault(
+                                idx, {"id": "", "name": "", "args": ""}
+                            )
+                            if tc.get("id"):
+                                buf["id"] = tc["id"]
+                            fn = tc.get("function") or {}
+                            if fn.get("name"):
+                                buf["name"] = fn["name"]
+                            if fn.get("arguments"):
+                                buf["args"] += fn["arguments"]
+                        if finish:
+                            stop_reason = finish
+
+                    for idx in sorted(tool_buffers):
+                        buf = tool_buffers[idx]
+                        if buf["name"]:
+                            yield LLMToolUse(
+                                call_id=buf["id"] or f"call_{idx}",
+                                name=buf["name"],
+                                args=_parse_args(buf["args"]),
+                            )
+
+                    yield LLMStreamEnd(stop_reason=stop_reason, usage=usage)
+        except LLMUnavailable:
+            raise
+        except Exception as exc:
+            raise LLMUnavailable(str(exc)) from exc
+
+
 class NullLLMClient:
     """Used when no API key is configured; the engine returns a fallback reply."""
 
@@ -165,11 +367,26 @@ class NullLLMClient:
 
 
 def build_llm_client() -> LLMClient:
+    provider = (settings.LLM_PROVIDER or "anthropic").lower()
+    if provider in ("openai", "openai_compatible", "dashscope", "deepseek"):
+        return OpenAICompatibleLLMClient(
+            api_key=settings.LLM_API_KEY or settings.ANTHROPIC_API_KEY,
+            model=settings.LLM_MODEL,
+            api_base=settings.LLM_API_BASE,
+            max_tokens=settings.LLM_MAX_TOKENS,
+        )
     if settings.ANTHROPIC_API_KEY:
         return AnthropicLLMClient(
             api_key=settings.ANTHROPIC_API_KEY,
             model=settings.ANTHROPIC_MODEL,
             max_tokens=settings.ANTHROPIC_MAX_TOKENS,
+        )
+    if settings.LLM_API_KEY:  # 兜底：配了 OpenAI key 但未切 provider
+        return OpenAICompatibleLLMClient(
+            api_key=settings.LLM_API_KEY,
+            model=settings.LLM_MODEL,
+            api_base=settings.LLM_API_BASE,
+            max_tokens=settings.LLM_MAX_TOKENS,
         )
     return NullLLMClient()
 

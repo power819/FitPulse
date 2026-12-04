@@ -17,6 +17,17 @@ class Settings(BaseSettings):
     ANTHROPIC_VISION_MODEL: str = "claude-sonnet-5-5"
     ANTHROPIC_MAX_TOKENS: int = 2048
 
+    # LLM Provider 切换：anthropic | openai_compatible（如阿里云百炼 DeepSeek）
+    LLM_PROVIDER: str = "anthropic"
+    LLM_API_BASE: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    LLM_API_KEY: str = ""            # 为空时回退 ANTHROPIC_API_KEY
+    LLM_MODEL: str = "deepseek-v4-pro"
+    LLM_MAX_TOKENS: int = 2048
+
+    # 视觉模型（体态纠正）；openai_compatible 时用于看图
+    VISION_API_KEY: str = ""         # 为空时回退 LLM_API_KEY
+    VISION_MODEL: str = "qwen-vl-max"
+
     # Agent orchestration
     AGENT_MAX_TOOL_ROUNDS: int = 4
     MOCK_EXTERNAL_SERVICES: bool = True
