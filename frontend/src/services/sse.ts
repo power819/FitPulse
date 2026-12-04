@@ -7,6 +7,7 @@
 import type { CorrectionReport, RichCard, TrainingPlan } from "../types";
 
 export type StreamEvent =
+  | { type: "session"; session_id: string }
   | { type: "thinking"; content: string }
   | { type: "tool_call"; tool: string; label: string; status: "running" | "done"; elapsedMs?: number }
   | { type: "text"; content: string }

@@ -71,11 +71,11 @@ async def chat(
     ``session_id`` 为空时自动创建会话；流的第一条事件会回传 ``session_id``。
     """
     session_id = (payload.session_id or "").strip()
-    if session_id:
-        session = db.get(AgentSession, session_id)
-        if session is None or session.user_id != user.id:
-            raise HTTPException(status_code=404, detail="会话不存在")
-    else:
+    session = db.get(AgentSession, session_id) if session_id else None
+    if session is not None and session.user_id != user.id:
+        raise HTTPException(status_code=404, detail="会话不存在")
+    if session is None:
+        # 前端可能传本地生成的临时 session_id（或为空）→ 自动创建新会话
         session = AgentSession(user_id=user.id, task_type="chat", context={})
         db.add(session)
         db.flush()
