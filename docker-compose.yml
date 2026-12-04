@@ -52,8 +52,6 @@ services:
         condition: service_healthy
       chroma:
         condition: service_started
-      minio:
-        condition: service_started
     restart: unless-stopped
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
@@ -82,7 +80,7 @@ services:
 
   # ========== Chroma Vector DB ==========
   chroma:
-    image: chromadb/chroma:latest
+    image: chromadb/chroma:0.5.0
     container_name: fitpulse-chroma
     ports:
       - "8001:8000"
@@ -91,20 +89,6 @@ services:
     environment:
       - IS_PERSISTENT=TRUE
       - ANONYMIZED_TELEMETRY=FALSE
-    restart: unless-stopped
-
-  # ========== MinIO Object Storage ==========
-  minio:
-    image: minio/minio:latest
-    container_name: fitpulse-minio
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-    env_file:
-      - .env
-    command: server /data --console-address ":9001"
-    volumes:
-      - minio_data:/data
     restart: unless-stopped
 
   # ========== 前端开发服务器（开发时使用） ==========
@@ -129,5 +113,4 @@ services:
 volumes:
   mysql_data:
   chroma_data:
-  minio_data:
   frontend_dist:
