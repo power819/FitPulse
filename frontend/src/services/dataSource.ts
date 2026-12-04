@@ -88,7 +88,7 @@ function toPlan(raw: Raw, weekOffset: -1 | 0 | 1): TrainingPlan {
     estimatedMinutes: d.estimated_minutes ?? 40,
     exercises: (d.exercises ?? []).map((e: Raw) => ({
       id: String(e.id ?? e.exercise_id ?? ""),
-      name: e.name ?? e.exercise?.name ?? "动作",
+      name: e.name ?? e.exercise_name ?? e.exercise?.name ?? "动作",
       sets: e.sets ?? 3,
       reps: typeof e.reps === "number" ? `${e.reps} 次` : e.reps ?? "10 次",
       restSeconds: e.rest_seconds ?? 60,
