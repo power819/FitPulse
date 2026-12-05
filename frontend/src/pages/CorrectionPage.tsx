@@ -12,6 +12,7 @@ import { dataSource } from "../services/dataSource";
 import { prepareImage } from "../services/image";
 import { type StreamEvent } from "../services/sse";
 import { formatMonthDay } from "../utils/date";
+import { exerciseImage } from "../utils/exerciseImage";
 import UploadArea from "../components/correction/UploadArea";
 import CorrectionResult from "../components/correction/CorrectionResult";
 import CorrectionHistory from "../components/correction/CorrectionHistory";
@@ -249,7 +250,7 @@ export default function CorrectionPage() {
               </button>
             </div>
 
-            <CorrectionResult report={report} fallbackImage="/images/exercises/04-push-up.svg" />
+            <CorrectionResult report={report} fallbackImage={exerciseImage(report.exerciseName)} />
 
             <Link
               to="/"
