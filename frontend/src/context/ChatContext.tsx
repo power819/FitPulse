@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { ChatImage, ChatMessage, RichCard } from "../types";
 import { dataSource } from "../services/dataSource";
 import { messageForCode, type StreamEvent } from "../services/sse";
@@ -54,11 +63,25 @@ function splitSteps(markdown: string): string[] {
     .slice(0, 8);
 }
 
+export interface ChatApi {
+  messages: ChatMessage[];
+  streamingId: string | null;
+  send: (text: string, images?: ChatImage[]) => void;
+  retry: (assistantId: string) => void;
+  reset: () => void;
+  stop: () => void;
+}
+
+const ChatContext = createContext<ChatApi | null>(null);
+
 /**
- * 对话流状态机（设计说明 §6.3）
- * idle → thinking → tool_call → text → done | error
+ * 对话状态机（设计说明 §6.3）。
+ *
+ * 状态放在路由外层的 Provider 里，所以切到「计划 / 纠错 / 我的」再切回来，
+ * 聊天记录仍在（组件卸载不销毁状态）。注意：刷新页面仍会重置，跨刷新的历史
+ * 需要后端提供历史接口（Message 已落库，但还没有读取端点）。
  */
-export function useChatStream() {
+export function ChatProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -266,5 +289,16 @@ export function useChatStream() {
     abortRef.current?.abort();
   }, []);
 
-  return { messages, streamingId, send, retry, reset, stop };
+  const value = useMemo<ChatApi>(
+    () => ({ messages, streamingId, send, retry, reset, stop }),
+    [messages, streamingId, send, retry, reset, stop]
+  );
+
+  return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
+}
+
+export function useChat(): ChatApi {
+  const ctx = useContext(ChatContext);
+  if (!ctx) throw new Error("useChat 必须在 <ChatProvider> 内使用");
+  return ctx;
 }

@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ChatImage } from "../types";
 import { prepareImage } from "../services/image";
 import { dataSource } from "../services/dataSource";
-import { useChatStream } from "../hooks/useChatStream";
+import { useChat } from "../context/ChatContext";
 import { useToast } from "../hooks/useToast";
 import MessageList from "../components/chat/MessageList";
 import ChatInput from "../components/chat/ChatInput";
@@ -21,7 +21,7 @@ import Toast from "../components/common/Toast";
 import Icon from "../components/common/Icon";
 
 export default function ChatPage() {
-  const { messages, streamingId, send, retry, reset } = useChatStream();
+  const { messages, streamingId, send, retry, reset } = useChat();
   const [text, setText] = useState("");
   const [pending, setPending] = useState<ChatImage[]>([]);
   const [uploading, setUploading] = useState(false);
